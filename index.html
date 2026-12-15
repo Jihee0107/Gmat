@@ -240,6 +240,27 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
 .saved-inline.bad{color:var(--bad)}
 .btnrow{display:flex;gap:8px}
 .btnrow .btn{flex:1}
+
+/* 자유 텍스트 (글상자) */
+.card h2 .btn.small{height:34px;padding:0 12px;font-size:13.5px;font-weight:700}
+.tlist{display:flex;flex-wrap:wrap;gap:6px}
+.tlist:empty{display:none}
+.tchip{max-width:100%;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tchip:hover{color:var(--ink)}
+.tchip[aria-pressed=true]{background:var(--brown-deep);border-color:var(--brown-deep);color:#fff}
+.tlist-empty{margin:0;font-size:13px;color:var(--muted)}
+#txtEdit{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tarea{height:auto;min-height:70px;padding:10px 14px;line-height:1.5;resize:vertical}
+.tline{display:grid;gap:6px}
+.tchecks{display:flex;gap:18px}
+.btn.danger{color:var(--bad)}
+.blank-note{display:none;margin:0;font-size:13px;color:var(--muted)}
+#thumbInfo.blank .irow,#thumbInfo.blank #tagRows,#thumbInfo.blank #tagAdd{display:none}
+#thumbInfo.blank .blank-note{display:block}
+.tsel{position:absolute;border:1.5px dashed var(--ok);box-shadow:0 0 0 1px rgba(255,255,255,.85);border-radius:3px;pointer-events:none}
+.tguide{position:absolute;background:#E0457B;pointer-events:none;opacity:.85}
+.tguide.v{width:1px}
+.tguide.h{height:1px}
 .hint{margin:10px 2px 0;font-size:13px;color:var(--muted);text-align:center}
 #tool-thumb .x{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .toast{grid-column:1/-1;margin:0;font-size:13px;color:var(--ok);text-align:center;min-height:20px}
@@ -393,7 +414,7 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
 <main class=&quot;wrap&quot; id=&quot;tool-thumb&quot; hidden>
   <div>
     <section class=&quot;card&quot;>
-      <h2>시공 정보</h2>
+      <h2 id=&quot;infoTitle&quot;>시공 정보</h2>
       <form class=&quot;form&quot; id=&quot;thumbInfo&quot; onsubmit=&quot;return false&quot;>
         <label class=&quot;drop&quot; id=&quot;tDrop&quot;>
           <input type=&quot;file&quot; id=&quot;tFileInput&quot; accept=&quot;image/*&quot;>
@@ -438,6 +459,7 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
           <label class=&quot;lab&quot; for=&quot;note&quot;>한 줄 문구</label>
           <input class=&quot;field&quot; id=&quot;note&quot; name=&quot;note&quot; placeholder=&quot;예) 아이 방까지 안심 시공&quot; autocomplete=&quot;off&quot;>
         </div>
+        <p class=&quot;blank-note&quot;>무지 디자인은 아래 <b>텍스트</b> 칸에서 글을 넣어요.</p>
       </form>
     </section>
 
@@ -449,6 +471,7 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
             <label><input type=&quot;radio&quot; name=&quot;tpl&quot; value=&quot;card&quot;><span>카드형</span></label>
             <label><input type=&quot;radio&quot; name=&quot;tpl&quot; value=&quot;overlay&quot;><span>매거진형</span></label>
             <label><input type=&quot;radio&quot; name=&quot;tpl&quot; value=&quot;frame&quot;><span>액자형</span></label>
+            <label><input type=&quot;radio&quot; name=&quot;tpl&quot; value=&quot;blank&quot;><span>무지</span></label>
           </div>
         </div>
         <div class=&quot;row&quot; id=&quot;cardHRow&quot;>
@@ -475,17 +498,64 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
           <label class=&quot;lab&quot; for=&quot;frameAlpha&quot;>테두리 진하기 <output id=&quot;frameAlphaOut&quot;></output></label>
           <input type=&quot;range&quot; id=&quot;frameAlpha&quot; name=&quot;frameAlpha&quot; min=&quot;30&quot; max=&quot;100&quot; step=&quot;1&quot;>
         </div>
-        <div class=&quot;row&quot;>
+        <div class=&quot;row&quot; id=&quot;titleFontRow&quot;>
           <div class=&quot;lab&quot;>제목 글꼴</div>
           <div class=&quot;fontpick&quot; id=&quot;titleFontPick&quot; role=&quot;radiogroup&quot; aria-label=&quot;제목 글꼴&quot;></div>
         </div>
-        <div class=&quot;row&quot;>
+        <div class=&quot;row&quot; id=&quot;bodyFontRow&quot;>
           <div class=&quot;lab&quot;>내용 글꼴</div>
           <div class=&quot;fontpick&quot; id=&quot;bodyFontPick&quot; role=&quot;radiogroup&quot; aria-label=&quot;내용 글꼴&quot;></div>
         </div>
         <div class=&quot;savebar&quot;>
           <button type=&quot;button&quot; class=&quot;btn small&quot; id=&quot;thumbSave&quot;>설정 저장</button>
           <span class=&quot;saved-inline&quot; data-saved></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- 자유 텍스트: 어느 디자인에서나 글상자를 더 넣고, 미리보기에서 끌어서 옮김 (브랜드마다 저장) -->
+    <section class=&quot;card&quot;>
+      <h2>텍스트 <button type=&quot;button&quot; class=&quot;btn small&quot; id=&quot;txtAdd&quot;>+ 텍스트 추가</button></h2>
+      <div class=&quot;tlist&quot; id=&quot;txtList&quot;></div>
+      <p class=&quot;tlist-empty&quot; id=&quot;txtEmpty&quot;>글상자를 넣으면 미리보기에서 끌어서 옮길 수 있어요.</p>
+      <form class=&quot;form&quot; id=&quot;txtEdit&quot; onsubmit=&quot;return false&quot; hidden>
+        <textarea class=&quot;field tarea&quot; id=&quot;txtText&quot; rows=&quot;2&quot; placeholder=&quot;글 입력 · 엔터로 줄바꿈&quot; autocomplete=&quot;off&quot;></textarea>
+        <div class=&quot;row&quot;>
+          <label class=&quot;lab&quot; for=&quot;txtSize&quot;>크기 <output id=&quot;txtSizeOut&quot;></output></label>
+          <input type=&quot;range&quot; id=&quot;txtSize&quot; min=&quot;16&quot; max=&quot;260&quot; step=&quot;1&quot;>
+        </div>
+        <div class=&quot;row&quot;>
+          <div class=&quot;lab&quot;>색</div>
+          <div class=&quot;swatches&quot; id=&quot;txtSwatches&quot;>
+            <input type=&quot;color&quot; class=&quot;swatch&quot; id=&quot;txtColor&quot; aria-label=&quot;글자 색 직접 고르기&quot; title=&quot;직접 고르기&quot;>
+          </div>
+        </div>
+        <div class=&quot;row&quot;>
+          <div class=&quot;lab&quot;>정렬 · 글자 배경</div>
+          <div class=&quot;tline&quot;>
+            <div class=&quot;seg&quot; role=&quot;radiogroup&quot; aria-label=&quot;정렬&quot;>
+              <label><input type=&quot;radio&quot; name=&quot;talign&quot; value=&quot;left&quot;><span>왼쪽</span></label>
+              <label><input type=&quot;radio&quot; name=&quot;talign&quot; value=&quot;center&quot;><span>가운데</span></label>
+              <label><input type=&quot;radio&quot; name=&quot;talign&quot; value=&quot;right&quot;><span>오른쪽</span></label>
+            </div>
+            <div class=&quot;seg&quot; role=&quot;radiogroup&quot; aria-label=&quot;글자 배경&quot;>
+              <label><input type=&quot;radio&quot; name=&quot;tbg&quot; value=&quot;&quot;><span>없음</span></label>
+              <label><input type=&quot;radio&quot; name=&quot;tbg&quot; value=&quot;dark&quot;><span>어둡게</span></label>
+              <label><input type=&quot;radio&quot; name=&quot;tbg&quot; value=&quot;light&quot;><span>밝게</span></label>
+            </div>
+          </div>
+        </div>
+        <div class=&quot;tchecks&quot;>
+          <label class=&quot;check&quot;><input type=&quot;checkbox&quot; id=&quot;txtBold&quot;> 굵게</label>
+          <label class=&quot;check&quot;><input type=&quot;checkbox&quot; id=&quot;txtShadow&quot;> 그림자</label>
+        </div>
+        <div class=&quot;row&quot;>
+          <div class=&quot;lab&quot;>글꼴</div>
+          <div class=&quot;fontpick&quot; id=&quot;txtFontPick&quot; role=&quot;radiogroup&quot; aria-label=&quot;글꼴&quot;></div>
+        </div>
+        <div class=&quot;btnrow&quot;>
+          <button type=&quot;button&quot; class=&quot;btn small&quot; id=&quot;txtDup&quot;>복제</button>
+          <button type=&quot;button&quot; class=&quot;btn small danger&quot; id=&quot;txtDel&quot;>삭제</button>
         </div>
       </form>
     </section>
@@ -551,7 +621,7 @@ input[type=range]{width:100%;accent-color:var(--brown-deep);height:28px;margin:0
   <div class=&quot;side&quot;>
     <section class=&quot;card&quot;>
       <h2>미리보기 <small id=&quot;cvSize&quot;>1080×1080</small></h2>
-      <div class=&quot;stage&quot; id=&quot;stage&quot;><canvas id=&quot;cv&quot; width=&quot;1080&quot; height=&quot;1080&quot;></canvas><div class=&quot;brush-cursor&quot; id=&quot;brushCursor&quot; hidden></div></div>
+      <div class=&quot;stage&quot; id=&quot;stage&quot;><canvas id=&quot;cv&quot; width=&quot;1080&quot; height=&quot;1080&quot;></canvas><div class=&quot;brush-cursor&quot; id=&quot;brushCursor&quot; hidden></div><div class=&quot;tsel&quot; id=&quot;tSel&quot; hidden></div><div class=&quot;tguide v&quot; id=&quot;tGuideV&quot; hidden></div><div class=&quot;tguide h&quot; id=&quot;tGuideH&quot; hidden></div></div>
       <p class=&quot;hint&quot; id=&quot;hint&quot;></p>
     </section>
     <div class=&quot;x&quot;>
@@ -633,7 +703,8 @@ const LOGO_DEFAULTS = {pos:'br', size:28, margin:2, opacity:100, tint:'orig', ti
 // dot · matDot · tagDots: 컬러·매트·태그 앞 점 색 ('' = 점 없음, tagDots는 tags와 같은 순서)
 // (tags·tagDots는 바꿀 때 항상 새 배열로 — 기본값 배열을 같이 쓰므로)
 // fit: 사진을 썸네일 비율에 맞추는 방법 (stretch 늘리기 · crop 잘라내기) · txtX·txtY: 글자 덩어리를 끌어서 옮긴 만큼(썸네일 픽셀)
-const THUMB_DEFAULTS = {tpl:'card', textPos:'top', cardH:0, shape:'square', fit:'stretch', txtX:0, txtY:0, tags:[], tagDots:[], note:'', cardColor:'#FFFDF8', cardAlpha:82, frameColor:'#F7F3EC', frameAlpha:80,
+// tpl 'blank' = 무지(사진만) · texts: 자유 글상자 [{id, text, cx, cy(가운데 위치 0~1), size, color, font, bold, align, shadow, bg}] (바꿀 때 항상 새 배열로)
+const THUMB_DEFAULTS = {tpl:'card', textPos:'top', cardH:0, shape:'square', fit:'stretch', txtX:0, txtY:0, texts:[], tags:[], tagDots:[], note:'', cardColor:'#FFFDF8', cardAlpha:82, frameColor:'#F7F3EC', frameAlpha:80,
   titleFont:'notoserif', bodyFont:'pretendard', mat:'', matDot:'', color:'', dot:'#F6F3EE', dotSize:100, brush:90, blurAmt:60};
 
 /* ---------- 브랜드: 로고 + 로고 설정 + 썸네일 설정을 브랜드마다 저장 ---------- */
@@ -875,6 +946,7 @@ const Brand = (() => {
   });
   $('#brandAdd').addEventListener('click', async () => {
     const p = make('새 브랜드');
+    p.thumb.tpl = 'blank';   // 새 브랜드 썸네일은 무지(사진만)로 시작 → 텍스트 추가로 직접 꾸밈 (기존 브랜드는 그대로)
     state.profiles.push(p);
     await select(p.id);
     const n = $('#brandName'); n.focus(); n.select();
@@ -1226,6 +1298,25 @@ const ThumbTool = (() => {
     gowundd:    {label:'고운돋움',   family:&quot;'Gowun Dodum'&quot;,         w:{n:400, b:400, x:400}},
     sunflower:  {label:'해바라기',   family:&quot;'Sunflower'&quot;,           w:{n:500, b:700, x:700}}
   };
+  // 자유 글상자 글꼴: n = 보통, b = 굵게 (불러온 굵기 안에서 — 굵기가 하나뿐인 글꼴은 굵게가 안 바뀜)
+  const TEXT_FONTS = {
+    pretendard: {label:'프리텐다드',    family:&quot;'Pretendard Variable'&quot;, n:500, b:800},
+    notosans:   {label:'노토 산스',     family:&quot;'Noto Sans KR'&quot;,        n:500, b:800},
+    gothica1:   {label:'고딕 A1',       family:&quot;'Gothic A1'&quot;,           n:500, b:700},
+    nanumgothic:{label:'나눔고딕',      family:&quot;'Nanum Gothic'&quot;,        n:400, b:800},
+    ibmplex:    {label:'IBM 플렉스',    family:&quot;'IBM Plex Sans KR'&quot;,    n:500, b:700},
+    notoserif:  {label:'노토 세리프',   family:&quot;'Noto Serif KR'&quot;,       n:700, b:700},
+    nanummj:    {label:'나눔명조',      family:&quot;'Nanum Myeongjo'&quot;,      n:800, b:800},
+    gowunbt:    {label:'고운바탕',      family:&quot;'Gowun Batang'&quot;,        n:700, b:700},
+    gowundd:    {label:'고운돋움',      family:&quot;'Gowun Dodum'&quot;,         n:400, b:400},
+    sunflower:  {label:'해바라기',      family:&quot;'Sunflower'&quot;,           n:500, b:700},
+    dohyeon:    {label:'도현',          family:&quot;'Do Hyeon'&quot;,            n:400, b:400},
+    blackhan:   {label:'검은고딕',      family:&quot;'Black Han Sans'&quot;,      n:400, b:400},
+    jua:        {label:'주아',          family:&quot;'Jua'&quot;,                 n:400, b:400},
+    pen:        {label:'나눔손글씨 펜', family:&quot;'Nanum Pen Script'&quot;,    n:400, b:400, scale:1.3,  ui:22},
+    brush:      {label:'나눔손글씨 붓', family:&quot;'Nanum Brush Script'&quot;,  n:400, b:400, scale:1.25, ui:21}
+  };
+  const TXT_SWATCHES = [['#FFFFFF','흰색'], ['#1D211F','검정'], ['#F6F3EE','아이보리'], ['#CDAE88','골드'], ['#6F5240','브라운'], ['#2E5B45','그린'], ['#C0392B','빨강']];
   const CARD_SWATCHES = [['#FFFDF8','화이트'], ['#F7F3EC','베이지'], ['#E6D5BF','샌드'], ['#DDE3D6','세이지'], ['#6F5240','브라운'], ['#2C2925','차콜']];
   const FRAME_SWATCHES = [['#F7F3EC','베이지'], ['#FFFFFF','화이트'], ['#E6D5BF','샌드'], ['#DDE3D6','세이지'], ['#6F5240','브라운'], ['#2C2925','차콜']];
   const MAX_TAGS = 6;
@@ -1763,7 +1854,137 @@ const ThumbTool = (() => {
     if (L) drawLogo(T.tint, CW - x0 - L.w, textY + Math.min(block - L.h, 60) / 2, L.w, L.h);
   }
 
-  const TPL = {card:tplCard, overlay:tplOverlay, frame:tplFrame};
+  // 무지: 사진만 (글은 '텍스트'의 글상자로 직접 넣음)
+  function tplBlank(){
+    drawPhoto({x:0, y:0, w:CW, h:CH});
+  }
+
+  const TPL = {card:tplCard, overlay:tplOverlay, frame:tplFrame, blank:tplBlank};
+
+  /* ---------- 자유 글상자: 디자인 위에 그림, 미리보기에서 끌어서 옮김 ---------- */
+  let tSel = -1;     // 고른 글상자 (th.texts 순서, -1 = 없음)
+  let tBoxes = [];   // 마지막으로 그린 글상자 자리 (고르기·끌기 판정용, 썸네일 픽셀)
+  const TFx = L => TEXT_FONTS[L.font] || TEXT_FONTS.pretendard;
+  const tFont = L => { const f = TFx(L); return `${L.bold ? f.b : f.n} ${Math.round(L.size * (f.scale || 1))}px ${f.family}, sans-serif`; };
+  function tLayout(L){   // 줄·크기·자리 (cx·cy = 글상자 가운데)
+    ctx.font = tFont(L);
+    const lines = String(L.text || '').split('\n');
+    const lh = L.size * (TFx(L).scale || 1) * 1.25;
+    const w = Math.max(L.size * .6, ...lines.map(l => ctx.measureText(l).width));
+    const h = lh * lines.length;
+    const px = L.bg ? L.size * .38 : 0, py = L.bg ? L.size * .22 : 0;
+    const x = L.cx * CW - w / 2, y = L.cy * CH - h / 2;
+    return {lines, lh, w, h, x, y, box: {x: x - px, y: y - py, w: w + px * 2, h: h + py * 2}};
+  }
+  function drawTexts(){
+    tBoxes = [];
+    for (const L of th.texts || []){
+      const g = tLayout(L);
+      tBoxes.push(g.box);
+      if (!String(L.text || '').trim()) continue;
+      ctx.save();
+      if (L.bg){   // 글자 뒤 반투명 판 (사진 위에서 잘 읽히게)
+        ctx.fillStyle = L.bg === 'dark' ? 'rgba(20,18,16,.55)' : 'rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.roundRect(g.box.x, g.box.y, g.box.w, g.box.h, L.size * .22); ctx.fill();
+      }
+      if (L.shadow){ ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = Math.max(4, L.size * .14); ctx.shadowOffsetY = Math.max(1, L.size * .04); }
+      ctx.font = tFont(L); ctx.fillStyle = L.color; ctx.textBaseline = 'middle';
+      ctx.textAlign = L.align === 'left' ? 'left' : L.align === 'right' ? 'right' : 'center';
+      const ax = L.align === 'left' ? g.x : L.align === 'right' ? g.x + g.w : g.x + g.w / 2;
+      g.lines.forEach((l, i) => ctx.fillText(l, ax, g.y + g.lh * (i + .5)));
+      ctx.restore();
+    }
+  }
+  // 미리보기 위 표시 (저장 그림에는 안 들어감): 고른 글상자 점선 · 가운데에 붙었을 때 분홍 선
+  function placeSel(){
+    const s = $('#tSel'), L = th &amp;&amp; th.texts &amp;&amp; th.texts[tSel], b = tBoxes[tSel];
+    if (!L || !b){ s.hidden = true; return; }
+    const cr = cv.getBoundingClientRect(), sr = $('#stage').getBoundingClientRect(), k = cr.width / CW;
+    if (!k){ s.hidden = true; return; }
+    Object.assign(s.style, {left: cr.left - sr.left + b.x * k - 4 + 'px', top: cr.top - sr.top + b.y * k - 4 + 'px', width: b.w * k + 8 + 'px', height: b.h * k + 8 + 'px'});
+    s.hidden = false;
+  }
+  function showGuides(vx, hy){
+    const cr = cv.getBoundingClientRect(), sr = $('#stage').getBoundingClientRect(), v = $('#tGuideV'), h = $('#tGuideH');
+    v.hidden = !vx; h.hidden = !hy;
+    if (vx) Object.assign(v.style, {left: cr.left - sr.left + cr.width / 2 + 'px', top: cr.top - sr.top + 'px', height: cr.height + 'px'});
+    if (hy) Object.assign(h.style, {top: cr.top - sr.top + cr.height / 2 + 'px', left: cr.left - sr.left + 'px', width: cr.width + 'px'});
+  }
+  addEventListener('resize', placeSel);
+  // 글상자 목록 · 고른 글상자 편집 칸
+  const tEdit = $('#txtEdit');
+  function renderTxtList(){
+    const list = (th &amp;&amp; th.texts) || [];
+    $('#txtList').innerHTML = list.map((_, i) => `<button type=&quot;button&quot; class=&quot;tchip&quot; data-i=&quot;${i}&quot; aria-pressed=&quot;${i === tSel}&quot;></button>`).join('');
+    $('#txtList').querySelectorAll('.tchip').forEach(b => {
+      const t = String(list[+b.dataset.i].text || '').split('\n')[0].trim();
+      b.textContent = t || '(빈 글상자)'; b.title = t;
+    });
+    $('#txtEmpty').hidden = list.length > 0;
+  }
+  function syncTxtEdit(){
+    const L = th &amp;&amp; th.texts &amp;&amp; th.texts[tSel];
+    tEdit.hidden = !L;
+    if (!L) return;
+    if (document.activeElement !== $('#txtText')) $('#txtText').value = L.text;
+    $('#txtSize').value = L.size;
+    $('#txtSizeOut').textContent = L.size + 'px';
+    $('#txtColor').value = L.color;
+    document.querySelectorAll('#txtSwatches .sw').forEach(b => b.classList.toggle('on', b.dataset.color.toLowerCase() === L.color.toLowerCase()));
+    // 고른 칸 표시는 직접 맞춤 (값이 빈 '없음'은 .value로 안 바뀜)
+    const mark = (name, v) => tEdit.querySelectorAll(`input[name=${name}]`).forEach(r => { r.checked = r.value === v; });
+    mark('talign', L.align); mark('tbg', L.bg || ''); mark('tfont', L.font);
+    const f = TFx(L);
+    $('#txtBold').checked = !!L.bold; $('#txtBold').disabled = f.n === f.b;
+    $('#txtShadow').checked = !!L.shadow;
+  }
+  function selectText(i){ tSel = i; renderTxtList(); syncTxtEdit(); placeSel(); }
+  function setTexts(arr){ th.texts = arr; Brand.saveSoon(); }
+  function editText(patch){
+    const L = th.texts &amp;&amp; th.texts[tSel];
+    if (!L) return;
+    Object.assign(L, patch);
+    Brand.saveSoon(); syncTxtEdit();
+    if ('text' in patch) renderTxtList();
+    draw();
+  }
+  const tid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  $('#txtAdd').addEventListener('click', () => {
+    if (!th) return;
+    const list = th.texts || [];
+    const L = {id: tid(), text: '텍스트를 입력하세요', cx: .5, cy: Math.min(.88, .5 + (list.length % 6) * .07), size: 72,
+      color: '#FFFFFF', font: 'pretendard', bold: true, align: 'center', shadow: true, bg: ''};
+    setTexts([...list, L]);
+    selectText(th.texts.length - 1);
+    draw();
+    const ta = $('#txtText'); ta.focus(); ta.select();
+  });
+  $('#txtText').addEventListener('input', e => editText({text: e.target.value}));
+  $('#txtSize').addEventListener('input', e => editText({size: +e.target.value}));
+  $('#txtColor').addEventListener('input', e => editText({color: e.target.value}));
+  $('#txtSwatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) editText({color: b.dataset.color}); });
+  tEdit.addEventListener('change', e => {
+    const t = e.target;
+    if (t.name === 'talign') editText({align: t.value});
+    else if (t.name === 'tbg') editText({bg: t.value});
+    else if (t.name === 'tfont') editText({font: t.value});
+    else if (t.id === 'txtBold') editText({bold: t.checked});
+    else if (t.id === 'txtShadow') editText({shadow: t.checked});
+  });
+  $('#txtList').addEventListener('click', e => { const b = e.target.closest('.tchip'); if (b) selectText(+b.dataset.i); });
+  $('#txtDup').addEventListener('click', () => {
+    const L = th.texts &amp;&amp; th.texts[tSel];
+    if (!L) return;
+    const arr = [...th.texts];
+    arr.splice(tSel + 1, 0, {...L, id: tid(), cx: Math.min(.95, L.cx + .03), cy: Math.min(.95, L.cy + .06)});
+    setTexts(arr); selectText(tSel + 1); draw();
+  });
+  function delText(){
+    if (!th.texts || !th.texts[tSel]) return;
+    setTexts(th.texts.filter((_, i) => i !== tSel));
+    selectText(-1); draw();
+  }
+  $('#txtDel').addEventListener('click', delText);
 
   /* ---------- 그리기 ---------- */
   function data(){
@@ -1791,18 +2012,23 @@ const ThumbTool = (() => {
           document.fonts.load(titleFont(80), txt),
           document.fonts.load(bodyFont('n', 30), txt),
           document.fonts.load(bodyFont('b', 30), txt),
-          document.fonts.load(bodyFont('x', 30), txt)
+          document.fonts.load(bodyFont('x', 30), txt),
+          ...(th.texts || []).map(L => document.fonts.load(tFont(L), L.text || '가'))
         ]);
       }catch(e){}
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, CW, CH);
+      txtBox = null;
       (TPL[th.tpl] || tplCard)(d);
+      drawTexts();
+      placeSel();
     });
   }
   function ready(){
-    const ok = !!photo &amp;&amp; !!$('#apt').value.trim();
+    const blank = th &amp;&amp; th.tpl === 'blank';   // 무지는 사진만 있으면 저장 가능
+    const ok = !!photo &amp;&amp; (blank || !!$('#apt').value.trim());
     $('#tSaveBtn').disabled = $('#copyBtn').disabled = !ok;
-    $('#tSaveBtn').title = $('#copyBtn').title = ok ? '' : '사진과 아파트 이름을 넣어주세요';
+    $('#tSaveBtn').title = $('#copyBtn').title = ok ? '' : blank ? '사진을 넣어주세요' : '사진과 아파트 이름을 넣어주세요';
   }
   const HINTS = {
     move: '사진이나 글자를 끌어서 위치 · 휠로 사진 크기',
@@ -1862,7 +2088,23 @@ const ThumbTool = (() => {
   }
   // 글자 덩어리 위인지 (사진·글자 옮기기일 때만)
   const onText = e => { if (st.tool !== 'move' || !txtBox) return false; const [x, y] = toCanvas(e); return x >= txtBox.x &amp;&amp; x <= txtBox.x + txtBox.w &amp;&amp; y >= txtBox.y &amp;&amp; y <= txtBox.y + txtBox.h; };
+  // 자유 글상자 위인지 (위에 그린 것부터) → 순서 번호, 아니면 -1
+  const hitText = e => {
+    if (st.tool !== 'move' || !th || !th.texts) return -1;
+    const [x, y] = toCanvas(e);
+    for (let i = tBoxes.length - 1; i >= 0; i--){ const b = tBoxes[i]; if (x >= b.x &amp;&amp; x <= b.x + b.w &amp;&amp; y >= b.y &amp;&amp; y <= b.y + b.h) return i; }
+    return -1;
+  };
   cv.addEventListener('pointerdown', e => {
+    const hi = hitText(e);
+    if (hi >= 0){   // 글상자를 잡으면 고르고 끌어서 옮기기
+      cv.setPointerCapture(e.pointerId);
+      if (hi !== tSel) selectText(hi);
+      drag = {layer: hi, x: e.clientX, y: e.clientY, cx: th.texts[hi].cx, cy: th.texts[hi].cy};
+      cv.classList.add('dragging');
+      return;
+    }
+    if (st.tool === 'move' &amp;&amp; tSel >= 0) selectText(-1);   // 빈 곳을 누르면 고른 것 풀기
     if (onText(e)){   // 글자를 잡으면 글자 옮기기 (사진은 그대로)
       cv.setPointerCapture(e.pointerId);
       drag = {text:true, x:e.clientX, y:e.clientY, ox:txtBox.ox, oy:txtBox.oy};
@@ -1885,6 +2127,19 @@ const ThumbTool = (() => {
   });
   cv.addEventListener('pointermove', e => {
     moveCursor(e);
+    if (drag &amp;&amp; drag.layer != null){
+      const L = th.texts &amp;&amp; th.texts[drag.layer];
+      if (!L) return;
+      const k = CW / cv.getBoundingClientRect().width;
+      let x = drag.cx * CW + (e.clientX - drag.x) * k, y = drag.cy * CH + (e.clientY - drag.y) * k;
+      const sx = Math.abs(x - CW / 2) < 14, sy = Math.abs(y - CH / 2) < 14;   // 가운데 가까우면 딱 붙음
+      if (sx) x = CW / 2;
+      if (sy) y = CH / 2;
+      L.cx = Math.min(1, Math.max(0, x / CW));
+      L.cy = Math.min(1, Math.max(0, y / CH));
+      showGuides(sx, sy); draw();
+      return;
+    }
     if (drag &amp;&amp; drag.text){
       const k = CW / cv.getBoundingClientRect().width;
       th.txtX = Math.round(drag.ox + (e.clientX - drag.x) * k);
@@ -1892,7 +2147,7 @@ const ThumbTool = (() => {
       draw();
       return;
     }
-    if (!drag) cv.classList.toggle('on-text', onText(e));
+    if (!drag) cv.classList.toggle('on-text', hitText(e) >= 0 || onText(e));
     if (drag){
       const k = CW / cv.getBoundingClientRect().width;
       // 사진이 칸보다 작으면(음수) 방향이 알아서 맞음
@@ -1907,6 +2162,7 @@ const ThumbTool = (() => {
     }
   });
   const endDrag = () => {
+    if (drag &amp;&amp; drag.layer != null){ Brand.saveSoon(); showGuides(false, false); }
     if (drag &amp;&amp; drag.text &amp;&amp; txtBox){   // 썸네일 밖으로 못 나간 만큼은 버리고, 보이는 자리로 저장 (브랜드마다 기억)
       const bx = txtBox.x - txtBox.ox, by = txtBox.y - txtBox.oy;   // 안 옮겼을 때 자리
       th.txtX = Math.round(Math.min(CW - bx - txtBox.w, Math.max(-bx, th.txtX || 0)));
@@ -1918,7 +2174,20 @@ const ThumbTool = (() => {
   cv.addEventListener('pointerup', endDrag);
   cv.addEventListener('pointercancel', endDrag);
   cv.addEventListener('pointerleave', () => { if (!stroke) $('#brushCursor').hidden = true; if (!drag) cv.classList.remove('on-text'); });
+  // 글상자를 두 번 누르면 글 고치기
+  cv.addEventListener('dblclick', e => {
+    const i = hitText(e);
+    if (i < 0) return;
+    selectText(i);
+    const ta = $('#txtText'); ta.focus(); ta.select();
+  });
   cv.addEventListener('wheel', e => {
+    const ti = hitText(e);
+    if (ti >= 0 &amp;&amp; ti === tSel){   // 고른 글상자 위에서 휠 = 글자 크기
+      e.preventDefault();
+      editText({size: Math.min(260, Math.max(16, Math.round(th.texts[ti].size - e.deltaY * .05)))});
+      return;
+    }
     if (!photo) return;
     e.preventDefault();
     if (st.tool === 'move'){
@@ -1929,6 +2198,21 @@ const ThumbTool = (() => {
     }
     applyTh(); draw();
   }, {passive:false});
+  // 고른 글상자: Delete = 삭제, 방향키 = 1px(Shift 10px)씩 옮기기, Esc = 고른 것 풀기 (글 칸에 쓰는 중일 때는 빼고)
+  addEventListener('keydown', e => {
+    if ($('#tool-thumb').hidden || !th || !th.texts || !th.texts[tSel]) return;
+    const tg = e.target;
+    if (tg instanceof HTMLTextAreaElement || tg instanceof HTMLInputElement || tg instanceof HTMLSelectElement || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); delText(); return; }
+    if (e.key === 'Escape'){ selectText(-1); return; }
+    const mv = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+    if (!mv) return;
+    e.preventDefault();
+    const L = th.texts[tSel], step = e.shiftKey ? 10 : 1;
+    L.cx = Math.min(1, Math.max(0, L.cx + mv[0] * step / CW));
+    L.cy = Math.min(1, Math.max(0, L.cy + mv[1] * step / CH));
+    Brand.saveSoon(); draw();
+  });
   // Ctrl+Z: 블러 되돌리기 (글자 입력 중일 때는 원래대로 글자 되돌리기)
   addEventListener('keydown', e => {
     if ($('#tool-thumb').hidden || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
@@ -2001,6 +2285,9 @@ const ThumbTool = (() => {
     const fontOpt = (name, k, f) => `<label><input type=&quot;radio&quot; name=&quot;${name}&quot; value=&quot;${k}&quot;><span style=&quot;font-family:${f.family};font-weight:${f.weight || f.w.b}${f.ui ? `;font-size:${f.ui}px` : ''}&quot;>${f.label}</span></label>`;
     $('#titleFontPick').innerHTML = Object.entries(TITLE_FONTS).map(([k, f]) => fontOpt('titleFont', k, f)).join('');
     $('#bodyFontPick').innerHTML = Object.entries(BODY_FONTS).map(([k, f]) => fontOpt('bodyFont', k, f)).join('');
+    $('#txtFontPick').innerHTML = Object.entries(TEXT_FONTS).map(([k, f]) => fontOpt('tfont', k, {...f, weight: f.b})).join('');
+    for (const [c, n] of TXT_SWATCHES)
+      $('#txtColor').insertAdjacentHTML('beforebegin', `<button type=&quot;button&quot; class=&quot;sw&quot; data-color=&quot;${c}&quot; style=&quot;background:${c}&quot; title=&quot;${n}&quot; aria-label=&quot;${n}&quot;></button>`);
     // 미리 정한 색들 → 맨 끝에 직접 고르기
     for (const [box, key, list] of [['#cardSwatches', 'cardColor', CARD_SWATCHES], ['#frameSwatches', 'frameColor', FRAME_SWATCHES]]){
       const sw = $(box);
@@ -2044,7 +2331,12 @@ const ThumbTool = (() => {
     $('#frameColorRow').hidden = $('#frameAlphaRow').hidden = th.tpl !== 'frame';
     $('#fitRow').hidden = th.shape === 'orig';   // 원본 비율이면 맞출 게 없음
     $('#fitNote').textContent = th.fit === 'crop' ? '미리보기에서 끌어서 보일 곳 고르기' : '';
-    $('#resetTxt').hidden = !th.txtX &amp;&amp; !th.txtY;
+    // 무지: 시공 정보 칸·제목/내용 글꼴은 안 쓰니 숨김 (글은 '텍스트' 칸에서)
+    const blank = th.tpl === 'blank';
+    info.classList.toggle('blank', blank);
+    $('#infoTitle').textContent = blank ? '사진' : '시공 정보';
+    $('#titleFontRow').hidden = $('#bodyFontRow').hidden = blank;
+    $('#resetTxt').hidden = blank || (!th.txtX &amp;&amp; !th.txtY);
     for (const [box, key] of [['#cardSwatches', 'cardColor'], ['#frameSwatches', 'frameColor']])
       document.querySelectorAll(box + ' .sw').forEach(b => b.classList.toggle('on', b.dataset.color.toLowerCase() === th[key].toLowerCase()));
   }
@@ -2059,6 +2351,7 @@ const ThumbTool = (() => {
     th[t.name] = t.type === 'range' ? +t.value : t.value;
     Brand.saveSoon();
     if (t.name === 'shape' || t.name === 'fit'){ if (t.name === 'fit') st.fx = st.fy = .5; applyShape(); ready(); }
+    if (t.name === 'tpl') ready();
     applyTh(); draw();
   }
   for (const f of [info, design, photoForm]){
@@ -2080,7 +2373,10 @@ const ThumbTool = (() => {
   const pngBlob = () => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/png'));
   $('#tSaveBtn').addEventListener('click', async () => {
     const blob = await pngBlob();
-    download(blob, `썸네일_${safeName($('#apt').value.replace(/\s*\n\s*/g, ' '))}.png`);
+    // 파일 이름: 아파트 이름 → 없으면(무지) 첫 글상자 글 → 브랜드 이름
+    const nm = $('#apt').value.replace(/\s*\n\s*/g, ' ').trim()
+      || (th.texts || []).map(L => String(L.text || '').split('\n')[0].trim()).find(Boolean) || Brand.name();
+    download(blob, `썸네일_${safeName(nm)}.png`);
     toast('저장했어요');
   });
   $('#copyBtn').addEventListener('click', async () => {
@@ -2101,6 +2397,8 @@ const ThumbTool = (() => {
     if (!TITLE_FONTS[th.titleFont]) th.titleFont = 'notoserif';   // 뺀 글꼴(송명·함렛·연성·동글·개구)을 쓰던 브랜드는 기본 글꼴로
     if (!Array.isArray(th.tags)) th.tags = [];
     if (!Array.isArray(th.tagDots)) th.tagDots = [];
+    if (!Array.isArray(th.texts)) th.texts = [];
+    tSel = -1; renderTxtList(); syncTxtEdit();
     blurredAmt = -1;
     renderTags(); applyShape(); applyTh(true); ready(); updateHint(); draw();
   });
