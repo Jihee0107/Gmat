@@ -4522,6 +4522,11 @@ button{touch-action:manipulation}
 .mat-sum b{font-size:22px;color:var(--ink)}
 .mat-sum span{margin-left:auto;font-weight:800;font-size:16px;color:var(--green)}
 .mat.off .stepper,.mat.off .mat-sum,.mat.off .price{opacity:.35}
+/* 80매트: 장수 기준으로만 씀 (견적서에는 안 나옴) */
+.ref{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.ref-top{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--muted)}
+.ref-top b{font-size:18px;line-height:1.25;color:var(--ink)}
+.ref-top .dn{margin-left:auto;font-size:22px}
 
 /* 시공 지역 — 견적서 안내 문구가 지역별로 바뀜 */
 .region{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
@@ -4595,8 +4600,8 @@ button.talk-item:hover{border-color:#3C4440}
     <p class=&quot;total&quot;><b id=&quot;total&quot;>—</b></p>
   </section>
 
-  <!-- 매트 수량 탭: 화살표로 조절 / 직접 계산 탭: 계산된 장수만 보임. 이름 앞 체크를 끄면 견적서에서 빠짐 -->
-  <section class=&quot;card&quot; id=&quot;matCard&quot;><div id=&quot;mats&quot;></div></section>
+  <!-- 매트 수량 탭: 화살표로 조절 / 직접 계산 탭: 계산된 장수만 보임. 이름 앞 체크를 끄면 견적서에서 빠짐. 맨 위 80매트는 기준용(견적서에 없음) -->
+  <section class=&quot;card&quot; id=&quot;matCard&quot;><div class=&quot;ref&quot; id=&quot;ref&quot;></div><div id=&quot;mats&quot;></div></section>
 
   <div class=&quot;card region&quot; id=&quot;regionCard&quot;><span id=&quot;regionLabel&quot;>시공 지역</span><div class=&quot;region-in&quot; id=&quot;regionBtns&quot; role=&quot;group&quot; aria-labelledby=&quot;regionLabel&quot;></div></div>
 
@@ -4663,6 +4668,21 @@ const MATS = [
   { label: 'G-120', size: '120×120cm', price: 118000, area: 2.56 * 2.18, limit: 25, side: true }
 ];
 const BASE = { mat: 0, count: 40 };             // 처음 열면 G-100 40장 기준
+/* 80매트 = 장수를 잡는 기준. 단종이라 견적서·복사 글에는 절대 안 들어감 (MATS에 넣지 말 것)
+   80 ↔ G-100 : 사장님이 준 평형표의 짝 [80, 100] 그대로, 사이 값은 비례, 표 밖은 끝 값의 비율
+   80 ↔ G-120 : 우아매트 1200매트와 같은 규칙 (80 장수 ÷ 2.18, 버림) */
+const REF = { label: '80매트', size: '80×80cm', area: 2.56 };
+const PAIRS = [[40, 27], [45, 31], [50, 33], [55, 37], [58, 40], [60, 41], [63, 43], [68, 45], [75, 51], [80, 54], [85, 58]];
+function pairOf(v, from) { // from 0: 80 → 100, 1: 100 → 80
+  if (!(v > 0)) return 0;
+  const to = 1 - from, first = PAIRS[0], last = PAIRS[PAIRS.length - 1];
+  if (v <= first[from]) return Math.max(1, Math.round(v * first[to] / first[from]));
+  if (v >= last[from]) return Math.round(v * last[to] / last[from]);
+  const k = PAIRS.findIndex(p => p[from] >= v), a = PAIRS[k - 1], b = PAIRS[k];
+  return Math.round(a[to] + (v - a[from]) * (b[to] - a[to]) / (b[from] - a[from]));
+}
+const FROM80 = [n => pairOf(n, 0), n => Math.floor(n / 2.18 + 1e-9)]; // 순서는 MATS와 같음
+const TO80 = [n => pairOf(n, 1), n => Math.ceil(n * 2.18 - 1e-9)];
 const SIDE = { size: '120×68cm', price: 78000 }; // G-120과 섞어 까는 사이드매트
 const countOf = (m, cells) => cells > 0 ? Math.floor(cells / m.area + 1e-9) : 0;
 
@@ -4780,11 +4800,13 @@ const DATE8 = `${today.getFullYear()}${p2(today.getMonth() + 1)}${p2(today.getDa
 let tab = 'qty', region = 'metro', cur = { has: false, items: [] };
 let price = MATS.map(m => m.price);
 let on = MATS.map(() => true);   // 견적서에 넣을 매트
-let qty = [];                    // 매트 수량 탭의 장수
-function setQty(i, n) {          // 한 매트의 장수를 정하면 나머지는 같은 넓이로 자동
-  n = Math.min(9999, Math.max(0, Math.floor(n) || 0));
-  const cells = n * MATS[i].area;
-  qty = MATS.map((m, j) => j === i ? n : countOf(m, cells));
+let ref = 0, qty = [];           // 매트 수량 탭의 장수 (ref = 80매트)
+const whole = n => Math.min(9999, Math.max(0, Math.floor(n) || 0));
+function setRef(n) { ref = whole(n); qty = MATS.map((m, j) => FROM80[j](ref)); }
+function setQty(i, n) {          // 한 매트의 장수를 정하면 80매트로 바꾼 뒤 나머지를 맞춤
+  n = whole(n);
+  setRef(TO80[i](n));
+  qty[i] = n;
 }
 setQty(BASE.mat, BASE.count);
 
@@ -4793,7 +4815,7 @@ function save() {
   write(localStorage, STORE, [...rowsEl.children].map(r => ({ w: r.querySelector('.w').value, h: r.querySelector('.h').value })));
   write(localStorage, PRICE_STORE, price);
   write(localStorage, UI_STORE, { v: 3, tab, region });
-  write(sessionStorage, QTY_STORE, { qty, on });
+  write(sessionStorage, QTY_STORE, { ref, qty, on });
 }
 function load() {
   const p = read(localStorage, PRICE_STORE), ui = read(localStorage, UI_STORE), q = read(sessionStorage, QTY_STORE);
@@ -4802,8 +4824,9 @@ function load() {
     if (TABS.includes(ui.tab)) tab = ui.tab;
     if (REGIONS[ui.region]) region = ui.region;
   }
-  if (q &amp;&amp; Array.isArray(q.qty) &amp;&amp; q.qty.length === MATS.length) {
-    qty = q.qty.map(n => Math.max(0, Math.floor(+n) || 0));
+  if (q &amp;&amp; q.ref >= 0 &amp;&amp; Array.isArray(q.qty) &amp;&amp; q.qty.length === MATS.length) {
+    ref = whole(+q.ref);
+    qty = q.qty.map(n => whole(+n));
     if (Array.isArray(q.on)) on = MATS.map((m, i) => q.on[i] !== false);
   }
   const d = read(localStorage, STORE); // 빈 줄은 빼고, 적어도 기본 줄 수만큼
@@ -4838,18 +4861,29 @@ function directQty() {
   });
   // 면적은 입력 칸 아래에만 (견적서·보낼 내용에는 안 넣음)
   $('#total').textContent = cells ? `${area.toFixed(1)}㎡ · 약 ${(area / 3.3058).toFixed(1)}평` : '—';
-  return { has: cells > 0, qty: MATS.map(m => countOf(m, cells)) };
+  return { has: cells > 0, ref: countOf(REF, cells), qty: MATS.map(m => countOf(m, cells)) };
 }
 
 /* ===== 2) 매트: 넣기 · 단가 · 수량 ===== */
 const UP = '<svg viewBox=&quot;0 0 14 9&quot; aria-hidden=&quot;true&quot;><path d=&quot;M7 0l7 9H0z&quot;/></svg>', DOWN = '<svg viewBox=&quot;0 0 14 9&quot; aria-hidden=&quot;true&quot;><path d=&quot;M7 9L0 0h14z&quot;/></svg>';
 const stepBtn = (m, d) => `<button type=&quot;button&quot; class=&quot;step ${d > 0 ? 'up' : 'down'}&quot; data-step=&quot;${d}&quot; aria-label=&quot;${m.label} ${Math.abs(d)}장 ${d > 0 ? '늘리기' : '줄이기'}&quot;>${d > 0 ? UP : ''}${Math.abs(d)}${d > 0 ? '' : DOWN}</button>`;
+const stepper = m => `<div class=&quot;stepper&quot;>${stepBtn(m, -10)}${stepBtn(m, -1)}<div class=&quot;count&quot;><input class=&quot;in num n&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; enterkeyhint=&quot;done&quot; aria-label=&quot;${m.label} 수량(장)&quot;><em>장</em></div>${stepBtn(m, 1)}${stepBtn(m, 10)}</div>`;
+const refEl = $('#ref');
+refEl.innerHTML = `<div class=&quot;ref-top&quot;><b>${REF.label}</b><span>${REF.size} · 계산용</span><b class=&quot;dn&quot;></b></div>${stepper(REF)}`;
+const refIn = refEl.querySelector('.n');
+refEl.addEventListener('click', e => {
+  const b = e.target.closest('.step');
+  if (b) { setRef(ref + +b.dataset.step); update(); }
+});
+refIn.addEventListener('input', () => { if (refIn.value !== '') { setRef(+refIn.value); update(); } });
+refIn.addEventListener('blur', () => { refIn.value = ref; });
+refIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); refIn.blur(); } });
 matsEl.innerHTML = MATS.map((m, i) => `<div class=&quot;mat&quot; data-i=&quot;${i}&quot;>
   <div class=&quot;mat-top&quot;>
     <label class=&quot;mat-on&quot;><input type=&quot;checkbox&quot; class=&quot;on&quot; aria-label=&quot;${m.label} 견적서에 넣기&quot;><span><b>${m.label}</b><small>${m.size}</small></span></label>
     <label class=&quot;price&quot;><input class=&quot;in num p&quot; type=&quot;text&quot; inputmode=&quot;numeric&quot; autocomplete=&quot;off&quot; enterkeyhint=&quot;done&quot; aria-label=&quot;${m.label} 장당 단가(원)&quot;><span>원</span></label>
   </div>
-  <div class=&quot;stepper&quot;>${stepBtn(m, -10)}${stepBtn(m, -1)}<div class=&quot;count&quot;><input class=&quot;in num n&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; enterkeyhint=&quot;done&quot; aria-label=&quot;${m.label} 수량(장)&quot;><em>장</em></div>${stepBtn(m, 1)}${stepBtn(m, 10)}</div>
+  ${stepper(m)}
   <p class=&quot;mat-sum&quot;><b class=&quot;dn&quot;></b><span class=&quot;amt&quot;></span></p>
 </div>`).join('');
 const matEls = [...matsEl.children].map(el => ({ el, on: el.querySelector('.on'), p: el.querySelector('.p'), n: el.querySelector('.n'), step: el.querySelector('.stepper'), dn: el.querySelector('.dn'), amt: el.querySelector('.amt') }));
@@ -4871,7 +4905,12 @@ matEls.forEach((r, i) => {
   });
 });
 function showMats() {
-  const direct = tab === 'direct';
+  const direct = tab === 'direct', refN = refEl.querySelector('.dn');
+  refEl.querySelector('.stepper').hidden = direct;
+  refN.hidden = !direct;
+  refN.textContent = cur.has ? `${fmt(cur.ref)}장` : '—';
+  if (document.activeElement !== refIn || refIn.value !== '') if (+refIn.value !== ref || refIn.value === '') refIn.value = ref;
+  refEl.querySelectorAll('.down').forEach(b => { b.disabled = !ref; });
   matEls.forEach((r, i) => {
     const n = cur.qty[i], pr = price[i];
     r.on.checked = on[i];
@@ -4898,7 +4937,7 @@ regionBtns.addEventListener('click', e => {
 /* ===== 견적 ===== */
 function update() {
   if (tab === 'talk') { save(); return; } // 상담 탭은 견적 없음
-  const q = tab === 'direct' ? directQty() : { has: qty.some(Boolean), qty };
+  const q = tab === 'direct' ? directQty() : { has: qty.some(Boolean), ref, qty };
   const items = MATS.map((m, i) => ({ m, qty: q.qty[i], price: price[i] })).filter((it, i) => on[i]);
   cur = { ...q, items, has: q.has };
   const ready = cur.has &amp;&amp; items.length > 0;
@@ -5330,6 +5369,7 @@ function clearOnTap(root, sel) {
 }
 clearOnTap(rowsEl, 'input');
 clearOnTap(matsEl, '.n');
+clearOnTap(refEl, '.n');
 /* 엔터(휴대폰 키보드의 &quot;다음&quot;)를 누르면 다음 칸으로 이동 */
 rowsEl.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
