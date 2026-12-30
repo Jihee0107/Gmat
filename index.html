@@ -4775,7 +4775,6 @@ const SIDE_NOTE = `※ G-120은 복도와 작은 구간에 ${SIDE.size} 사이�
 const rowsEl = $('#rows'), copyBtn = $('#copyBtn'), imgBtn = $('#imgBtn'), matsEl = $('#mats');
 const TABS = ['direct', 'qty', 'talk'], TAB_ID = { direct: 'Direct', qty: 'Qty', talk: 'Talk' };
 const today = new Date(), p2 = n => String(n).padStart(2, '0');
-const DATE = `${today.getFullYear()}. ${today.getMonth() + 1}. ${today.getDate()}.`;
 const DATE8 = `${today.getFullYear()}${p2(today.getMonth() + 1)}${p2(today.getDate())}`;
 
 let tab = 'qty', region = 'metro', cur = { has: false, items: [] };
@@ -4961,16 +4960,13 @@ function paint(cv, q, scale) {
   const logo = $('#logo');
   if (logo.complete &amp;&amp; logo.naturalWidth) x.drawImage(logo, M, y, 100 * logo.naturalWidth / logo.naturalHeight, 100);
   x.font = font(800, 72); x.fillStyle = C.ink;
-  spaced(x, '견적서', R, y + 38, 26);
-  x.font = font(600, 19); x.fillStyle = C.muted;
-  spaced(x, 'QUOTATION', R, y + 92, 10);
+  spaced(x, '견적서', R, y + 54, 26);   // 로고 높이 가운데에 맞춤
   y += 132;
   rect(C.ink, M, y, IW, 4); rect(C.ink, M, y + 9, IW, 1.5);
 
-  // 인사 · 견적일자
+  // 인사
   y += 56;
   text('아래와 같이 견적합니다.', M, y, font(600, 27), C.text);
-  text(`견적일자  ${DATE}`, R, y, font(500, 25), C.muted, 'right');
   y += 34;
 
   // 업체 정보
@@ -4986,7 +4982,7 @@ function paint(cv, q, scale) {
     y += IH;
     rect(r ? C.ink : C.rule, M, y, IW, r ? 2 : 1.5);
   });
-  y += 62;
+  y += 90;
 
   // 견적 내역
   heading('견적 내역', y);
@@ -5024,7 +5020,7 @@ function paint(cv, q, scale) {
     y += RH + 6;
   }
   rect(C.ink, M, y - 1, IW, 3);
-  y += 58;
+  y += 86;
 
   // 안내 사항
   heading('안내 사항', y);
@@ -5056,7 +5052,7 @@ function drawPreview() {
 }
 // 글꼴·로고를 다 받은 뒤에 다시 그림 (인터넷이 안 되면 2초 뒤 기본 글꼴로)
 const assets = (() => {
-  const used = ['견적서QUOTATION아래와 같이 합니다.일자상호대표사업번내역안사항No.품목규수량단가(원)금액장합계-0123456789,.×()·|', CHOICE, NOTE, SIDE_NOTE, ...Object.values(REGIONS).map(r => r.note(MATS)), ...Object.values(COMPANY), ...MATS.map(m => m.label + m.size), 'G-MAT 지매트'].join('');
+  const used = ['견적서아래와 같이 합니다.일자상호대표사업번내역안사항No.품목규수량단가(원)금액장합계-0123456789,.×()·|', CHOICE, NOTE, SIDE_NOTE, ...Object.values(REGIONS).map(r => r.note(MATS)), ...Object.values(COMPANY), ...MATS.map(m => m.label + m.size), 'G-MAT 지매트'].join('');
   return Promise.race([
     Promise.all([document.fonts.load(font(700, 30), used), document.fonts.load(font(500, 30), used), $('#logo').decode()].map(p => p.catch(() => {}))),
     new Promise(r => setTimeout(r, 2000))
@@ -5066,7 +5062,7 @@ assets.then(() => { imgCache = { key: '' }; if (cur.items.length) { drawPreview(
 
 /* 저장용 이미지 (A4 인쇄도 되는 2480×3508) */
 let imgCache = { key: '' }, imgTimer;
-const imgKey = q => JSON.stringify([q.items.map(it => [it.m.label, it.qty, it.price]), region, DATE]);
+const imgKey = q => JSON.stringify([q.items.map(it => [it.m.label, it.qty, it.price]), region]);
 async function buildImage(q) {
   const key = imgKey(q);
   if (imgCache.key === key) return imgCache;
