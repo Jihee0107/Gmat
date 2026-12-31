@@ -4667,22 +4667,22 @@ const MATS = [
   { label: 'G-100', size: '100×100cm', price: 80000, area: 4, limit: 35 },
   { label: 'G-120', size: '120×120cm', price: 118000, area: 2.56 * 2.18, limit: 25, side: true }
 ];
-const BASE = { mat: 0, count: 40 };             // 처음 열면 G-100 40장 기준
 /* 80매트 = 장수를 잡는 기준. 단종이라 견적서·복사 글에는 절대 안 들어감 (MATS에 넣지 말 것)
-   80 ↔ G-100 : 사장님이 준 평형표의 짝 [80, 100] 그대로, 사이 값은 비례, 표 밖은 끝 값의 비율
-   80 ↔ G-120 : 우아매트 1200매트와 같은 규칙 (80 장수 ÷ 2.18, 버림) */
+   80을 바꾸면 G-100·G-120이 자동으로 맞춰지고, G-100이나 G-120을 직접 바꾸면 그 매트만 바뀜 (사장님 요청)
+   80 → G-100 : 사장님이 준 평형표의 짝 [80, 100] 그대로, 사이 값은 비례, 표 밖은 끝 값의 비율
+   80 → G-120 : 우아매트 1200매트와 같은 규칙 (80 장수 ÷ 2.18, 버림) */
+const START = 58; // 처음 열면 80매트 58장 = G-100 40장
 const REF = { label: '80매트', size: '80×80cm', area: 2.56 };
 const PAIRS = [[40, 27], [45, 31], [50, 33], [55, 37], [58, 40], [60, 41], [63, 43], [68, 45], [75, 51], [80, 54], [85, 58]];
-function pairOf(v, from) { // from 0: 80 → 100, 1: 100 → 80
-  if (!(v > 0)) return 0;
-  const to = 1 - from, first = PAIRS[0], last = PAIRS[PAIRS.length - 1];
-  if (v <= first[from]) return Math.max(1, Math.round(v * first[to] / first[from]));
-  if (v >= last[from]) return Math.round(v * last[to] / last[from]);
-  const k = PAIRS.findIndex(p => p[from] >= v), a = PAIRS[k - 1], b = PAIRS[k];
-  return Math.round(a[to] + (v - a[from]) * (b[to] - a[to]) / (b[from] - a[from]));
+function to100(n) {
+  if (!(n > 0)) return 0;
+  const first = PAIRS[0], last = PAIRS[PAIRS.length - 1];
+  if (n <= first[0]) return Math.max(1, Math.round(n * first[1] / first[0]));
+  if (n >= last[0]) return Math.round(n * last[1] / last[0]);
+  const k = PAIRS.findIndex(p => p[0] >= n), a = PAIRS[k - 1], b = PAIRS[k];
+  return Math.round(a[1] + (n - a[0]) * (b[1] - a[1]) / (b[0] - a[0]));
 }
-const FROM80 = [n => pairOf(n, 0), n => Math.floor(n / 2.18 + 1e-9)]; // 순서는 MATS와 같음
-const TO80 = [n => pairOf(n, 1), n => Math.ceil(n * 2.18 - 1e-9)];
+const FROM80 = [to100, n => Math.floor(n / 2.18 + 1e-9)]; // 순서는 MATS와 같음
 const SIDE = { size: '120×68cm', price: 78000 }; // G-120과 섞어 까는 사이드매트
 const countOf = (m, cells) => cells > 0 ? Math.floor(cells / m.area + 1e-9) : 0;
 
@@ -4803,12 +4803,8 @@ let on = MATS.map(() => true);   // 견적서에 넣을 매트
 let ref = 0, qty = [];           // 매트 수량 탭의 장수 (ref = 80매트)
 const whole = n => Math.min(9999, Math.max(0, Math.floor(n) || 0));
 function setRef(n) { ref = whole(n); qty = MATS.map((m, j) => FROM80[j](ref)); }
-function setQty(i, n) {          // 한 매트의 장수를 정하면 80매트로 바꾼 뒤 나머지를 맞춤
-  n = whole(n);
-  setRef(TO80[i](n));
-  qty[i] = n;
-}
-setQty(BASE.mat, BASE.count);
+function setQty(i, n) { qty[i] = whole(n); } // 직접 바꾼 매트만 바뀌고 나머지는 그대로
+setRef(START);
 
 /* 저장: 가로·세로와 단가는 이 기기에 계속, 매트 장수는 창을 닫으면 처음(G-100 40장)으로 */
 function save() {
